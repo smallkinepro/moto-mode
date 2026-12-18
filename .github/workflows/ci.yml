@@ -70,18 +70,37 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Every author, committer, and Co-authored-by email in the PR / pushed range is noreply
+      - name: Every author, committer, and Co-authored-by email in the PR / pushed range is allowed
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          ALLOWED_AUTHOR_EMAILS: ${{ secrets.ALLOWED_AUTHOR_EMAILS }}
         run: |
           set -uo pipefail
-          # Allowed: GitHub ID-based noreply addresses, plus GitHub's own
+          # Allowed: GitHub ID-based noreply addresses, GitHub's own
           # web-flow committer (GitHub <noreply@github.com>), which GitHub
-          # writes when it creates squash, rebase, or merge commits.
+          # writes when it creates squash, rebase, or merge commits, and
+          # any address listed in the optional ALLOWED_AUTHOR_EMAILS secret
+          # (one email per line; blank lines ignored; trimmed; case-insensitive).
           allowed='^([0-9]+\+[A-Za-z0-9-]+(\[bot\])?@users\.noreply\.github\.com|noreply@github\.com)$'
+          allowed_extra=""
+          while IFS= read -r line || [ -n "$line" ]; do
+            trimmed=$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+            [ -n "$trimmed" ] || continue
+            allowed_extra="${allowed_extra}$(printf '%s' "$trimmed" | tr '[:upper:]' '[:lower:]')"$'\n'
+          done <<< "${ALLOWED_AUTHOR_EMAILS:-}"
+          email_is_allowed() {
+            local email="$1"
+            if printf '%s\n' "$email" | grep -Eq "$allowed"; then
+              return 0
+            fi
+            [ -n "$allowed_extra" ] || return 1
+            local lower
+            lower=$(printf '%s' "$email" | tr '[:upper:]' '[:lower:]')
+            printf '%s' "$allowed_extra" | grep -Fxq -- "$lower"
+          }
           if [ -n "$PR_BASE" ]; then
             range="$PR_BASE..$PR_HEAD"            # every commit in the PR
           elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
@@ -97,23 +116,23 @@ jobs:
             short=$(git rev-parse --short "$c")
             ae=$(git log -1 --format='%ae' "$c")
             ce=$(git log -1 --format='%ce' "$c")
-            if ! printf '%s\n' "$ae" | grep -Eq "$allowed"; then
-              echo "::error::non-noreply author email in $short"; bad=1
+            if ! email_is_allowed "$ae"; then
+              echo "::error::disallowed author email in $short"; bad=1
             fi
-            if ! printf '%s\n' "$ce" | grep -Eq "$allowed"; then
-              echo "::error::non-noreply committer email in $short"; bad=1
+            if ! email_is_allowed "$ce"; then
+              echo "::error::disallowed committer email in $short"; bad=1
             fi
             # Co-authored-by trailers, case-insensitive. Emails are not printed.
             while IFS= read -r line; do
               [ -n "$line" ] || continue
               email=$(printf '%s\n' "$line" | sed -nE 's/^[[:space:]]*[Cc][Oo]-[Aa][Uu][Tt][Hh][Oo][Rr][Ee][Dd]-[Bb][Yy]:[^<]*<([^>]*)>.*/\1/p' | tr -d '[:space:]')
-              if [ -z "$email" ] || ! printf '%s\n' "$email" | grep -Eq "$allowed"; then
-                echo "::error::non-noreply or unparseable Co-authored-by trailer in $short"; bad=1
+              if [ -z "$email" ] || ! email_is_allowed "$email"; then
+                echo "::error::disallowed or unparseable Co-authored-by trailer in $short"; bad=1
               fi
             done < <(git log -1 --format='%B' "$c" | grep -iE '^[[:space:]]*co-authored-by:' || true)
           done <<< "$commits"
           if [ "$bad" -ne 0 ]; then exit 1; fi
-          echo "all author, committer, and Co-authored-by emails are noreply"
+          echo "all author, committer, and Co-authored-by emails are allowed"
 
   render-rules:
     runs-on: ubuntu-latest
