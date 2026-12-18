@@ -25,6 +25,9 @@ metadata:
 - [ ] **Smoke:** query row counts and the max snapshot or event date for the published models, and record them in a run audit
 - [ ] Compare counts with the previous run, and flag swings over a threshold (for example ±20%)
 - [ ] Memory and runtime are within limits on the target machine. A full rebuild must finish, not just incremental runs.
+- [ ] **Portability:** if the models target more than one warehouse, run the three-layer offline check: `dbt compile` per target adapter, SQLGlot/SQLFluff dialect checks per dialect, and a free local stand-in that executes the SQL where one exists (for example `fakesnow`). Record which layers ran. Static checks do not prove runtime semantics, adapter macro behavior, or warehouse-specific functions, so name any target not executed.
+- [ ] **Atomic publish:** published tables are built in staging, tested there, and swapped into place in one step. In CI the swap runs only on `if: success()`, so a failure keeps the last good publish.
+- [ ] **Period comparisons:** year-over-year or period-over-period columns are computed from an entity-by-period spine, not a bare `lag()`, so missing periods do not shift the comparison.
 - [ ] No secrets in stdout, artifacts, or committed profiles
 - [ ] **Schedules:** don't add or claim a recurring schedule unless the owner approved it
 - [ ] If anything deploys through CI, also run [`ship-verify`](../ship-verify/SKILL.md)
@@ -41,3 +44,5 @@ Build and tests are green on the intended target, the smoke numbers are recorded
 
 - Reporting "pipeline green" from a partial or incremental run
 - Charts or reports reading raw tables instead of tested models
+- Calling a model portable because it compiled for one adapter
+- Publishing by dropping and rebuilding the live tables in place

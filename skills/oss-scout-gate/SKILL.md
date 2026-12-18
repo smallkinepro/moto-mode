@@ -33,10 +33,17 @@ For each candidate:
   - **Skip:** a duplicate, the wrong layer, unmaintained, or risky
 - [ ] **Scope the adoption:** dev-only or production, and what changes and what doesn't
 
+## Research hygiene
+
+- [ ] **Timebox:** set a time or tool-call budget for the pass before starting. When it runs out, stop and write up what you have, with the unchecked items listed.
+- [ ] **Separate verified from unverified:** mark each finding **verified end to end** (you ran it or reproduced it) or **read-only / unverified** (from docs, READMEs, or search results only). Never present a read-only finding as tested.
+- [ ] **Source URLs:** every finding links its source (repo, release notes, docs page).
+- [ ] **Blocked access:** if a source needs a login you do not have, stop that step and follow `guardrails/secrets.md`; do not borrow sessions or tokens.
+
 ## Output format
 
-| Candidate | Class | Why (one line) | License | Last release | Effort |
-|---|---|---|---|---|---|
+| Candidate | Class | Why (one line) | License | Last release | Effort | Verified? | Source |
+|---|---|---|---|---|---|---|---|
 
 ## Done means
 

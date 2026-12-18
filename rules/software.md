@@ -12,7 +12,7 @@ alwaysApply: false
 
 ## While writing
 - Pin toolchains and dependencies (exact versions for anything with a fast-moving API). Bump deliberately, in its own PR.
-- Keep tunable numbers in data files (RON, TOML, JSON), not in code.
+- Keep tunable numbers in data files (JSON, TOML, YAML), not in code.
 - Validate input at boundaries; trust types inside. No silent catch-all error handling.
 - No dead code, commented-out blocks, or TODOs without an owner.
 - Comments explain why, not what.
@@ -33,3 +33,5 @@ alwaysApply: false
 - One concern per PR. Title says the behavior change.
 - Body: what, why, how verified (commands + output), risks, follow-ups.
 - Run `build-ship` before opening; a separate reviewer runs the specialty verify skill.
+- Author and committer email are the host's noreply address, and no `Co-authored-by:` trailer carries a personal address. Check before pushing: `git log --format='%h %ae %ce' main..HEAD`.
+- Merge with rebase-merge, not squash-merge, so the original noreply authorship is kept on the default branch.

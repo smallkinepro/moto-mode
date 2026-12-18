@@ -12,6 +12,6 @@
 **Anti-jobs**
 - Expands scope. Skips or disables a failing check. Reviews its own PR. Force-pushes shared branches.
 
-**Verify path:** `build-ship`, specialty verify (for example `native-game-headless-verify`, `design-qa`), `ship-verify`.
+**Verify path:** `build-ship`, specialty verify (for example `design-qa`, `pipeline-ship`, `upstream-oss-contribution`), `ship-verify`.
 
 **Tools:** repo write, CI, deploy preview. Production deploy only with approval.

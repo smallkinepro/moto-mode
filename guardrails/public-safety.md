@@ -4,7 +4,9 @@ Run before a repo, site, report, or package goes public. Every item must pass.
 
 ## Identity and contact
 - [ ] Only the names and links the owner chose to publish appear.
-- [ ] No personal email addresses. Commits use the host's noreply address (check `git log --format='%ae' | sort -u`).
+- [ ] No personal email addresses. Commits use the host's noreply address as author and committer, and no `Co-authored-by:` trailer carries a personal address (check `git log --format='%ae %ce' | tr ' ' '\n' | sort -u` and `git log --format='%B' | grep -i '^co-authored-by:' | sort -u`).
+- [ ] Merge with rebase-merge, not squash-merge. A squash merge made on GitHub creates a new commit whose author email is the merger's web commit email, which is the primary email unless "Keep my email addresses private" is on. That can put a personal address on the default branch even when every branch commit used noreply. Rebase-merge keeps each commit's original author.
+- [ ] Host deploy checks that key on the commit author (for example a hosting platform's team commit-author check) are handled in the host's account settings, such as linking the Git account there. Never switch commits to a personal email to satisfy a deploy check.
 - [ ] Images have EXIF stripped.
 
 ## Internal details

@@ -17,17 +17,25 @@ alwaysApply: false
 - No `select *` past staging. Name columns explicitly.
 - Incremental models need a documented full-refresh path and a test that catches duplicates.
 - Pin the warehouse engine and client versions; a client major bump is its own PR with the warehouse compatibility checked.
+- Period-over-period and year-over-year comparisons use an entity-by-period spine joined to the facts, not a bare `lag()`. `lag()` compares with the previous row, so a missing period silently compares against the wrong one. With a spine, a missing period stays null and is visible.
 
 ## Verification
 - `dbt build` green on the intended target, not only on a local dev target.
 - Smoke checks after build: row counts within an expected band, max date fresh, no unexpected nulls in keys.
 - Run `pipeline-ship` before calling a refresh green.
+- Cross-warehouse portability, when models target more than one warehouse, gets a three-layer offline check before it relies on a real warehouse:
+  1. `dbt compile` (or `dbt parse`) once per target adapter, so adapter-dispatched macros resolve for each dialect.
+  2. Static dialect checks: parse or transpile the compiled SQL per dialect with SQLGlot, and lint it with SQLFluff using each dialect.
+  3. Free local stand-ins that actually execute the SQL where one exists, for example `fakesnow` in-process with dbt-snowflake.
+- Static checks have limits. They can miss macro behavior that differs by adapter at run time, runtime semantics (type coercion, null ordering, division, time zones, identifier case), and warehouse-specific functions that parse but behave differently. A green static check is not a green warehouse run; say which layers ran and which targets remain unverified.
 
 ## Operations
 - No new schedules or cron refreshes without approval (`guardrails/approval-gates.md`). On-demand first.
 - Credentials come from environment variables or a secret store. Never print connection strings.
 - Cost: dev runs use sampled or limited data; document any full scan that costs money.
+- Publishing swaps atomically: build into staging tables or a staging schema, run the tests there, then swap staging into the published names in one step. In CI, the swap step is gated on `if: success()`, so a failed build or test leaves the previous published tables in place.
 
 ## Reporting
 - Reports read only from marts. Run `report-publish-bar` before anything goes on a public URL.
+- Counts, totals, and freshness or snapshot dates shown in report prose come from marts or run-audit tables at build time, never typed into the text, so the words cannot drift from the charts.
 - Describe anomalies as questions to investigate, never as accusations about a named party.

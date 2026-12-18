@@ -22,7 +22,7 @@ Nothing is "done" until its gate passes with evidence (command, commit SHA, outp
 
 1. **Spec lock** — `skills/spec-lock-pass` before build starts.
 2. **Build** — `skills/build-ship` before a PR is opened.
-3. **Verify** — the specialty verify skill (`native-game-headless-verify`, `pipeline-ship`, `design-qa`, ...) plus an independent review.
+3. **Verify** — the specialty verify skill (`design-qa`, `pipeline-ship`, `upstream-oss-contribution`, ...) plus an independent review.
 4. **Ship** — `skills/ship-verify` before anyone says "live" or "merged".
 5. **Retro** — `skills/skill-evolution-after-failure` after any correction or failed gate.
 
