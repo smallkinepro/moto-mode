@@ -10,6 +10,7 @@
 | New data source | `data-ingest-gate` |
 | Report or dashboard | `report-publish-bar` |
 | Published skills | `agent-skill-spec-check` |
+| Upstream open-source contribution | `upstream-oss-contribution` |
 
 1. Check out the exact SHA under review.
 2. Re-run the checks yourself. Do not trust the builder's output.

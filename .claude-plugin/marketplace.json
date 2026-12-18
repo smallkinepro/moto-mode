@@ -20,6 +20,7 @@
         "./skills/code-review-checklist",
         "./skills/data-ingest-gate",
         "./skills/design-qa",
+        "./skills/grill-me",
         "./skills/native-game-headless-verify",
         "./skills/oss-scout-gate",
         "./skills/pipeline-ship",
@@ -29,7 +30,8 @@
         "./skills/skill-evolution-after-failure",
         "./skills/spec-lock-pass",
         "./skills/specialty-skill-tree",
-        "./skills/ticket-acceptance-criteria"
+        "./skills/ticket-acceptance-criteria",
+        "./skills/upstream-oss-contribution"
       ]
     }
   ]
