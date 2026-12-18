@@ -26,13 +26,14 @@ Skills are generic recipes. Project names and role assignments live in tickets, 
 ## L1 by specialty
 | Specialty | Skills |
 |---|---|
-| Planning | `ticket-acceptance-criteria` |
+| Planning | `ticket-acceptance-criteria`, `grill-me` |
 | Research | `oss-scout-gate`, `repo-brief` |
 | Web and app UI | `design-qa` |
 | Native and game | `native-game-headless-verify` |
 | Data engineering | `data-ingest-gate`, `pipeline-ship` |
 | Analytics | `report-publish-bar` |
 | Team design | `agent-design-bar`, `agent-skill-spec-check` |
+| Open-source contribution | `upstream-oss-contribution` |
 
 ## L2
 Added by `skill-evolution-after-failure` when the same failure class repeats. Reference each L2 from its parent L1.

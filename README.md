@@ -32,7 +32,7 @@ Every arrow is a skill that must pass with evidence (command, commit SHA, output
 | [`rules/`](rules/) | Always-on rules: global, software, data/dbt, docs |
 | [`workflows/`](workflows/) | Intake, spec lock, build, verify, ship, retro |
 | [`guardrails/`](guardrails/) | Approval gates, secrets, destructive ops, public safety, cost limits |
-| [`skills/`](skills/) | 16 [Agent Skills](https://agentskills.io) (SKILL.md), validated in CI |
+| [`skills/`](skills/) | 18 [Agent Skills](https://agentskills.io) (SKILL.md), validated in CI |
 | [`seats/`](seats/) | Role templates: chief of staff, designer/researcher, builder, data engineer, reviewer |
 
 ## Quick start (60 seconds)
@@ -59,6 +59,16 @@ npx skills add smallkinepro/moto-mode
 
 Then ask your agent to "run ship-verify" before it tells you something is done.
 
+## Updating installed skills
+
+Installed skills are copies, so they do not change when this repo does. To refresh them:
+
+```bash
+npx skills update            # skills installed with npx skills add
+```
+
+For Claude Code, update the `moto-mode` marketplace and plugin from the plugin manager. If you copied skills or `.mdc` rules by hand, copy them again from a fresh clone, and re-copy `.cursor/rules/*.mdc` after rule changes.
+
 ## Skills
 
 | Layer | Skills |
@@ -66,7 +76,7 @@ Then ask your agent to "run ship-verify" before it tells you something is done.
 | Gates (every change) | `ship-verify`, `build-ship`, `spec-lock-pass`, `code-review-checklist` |
 | Software | `design-qa`, `native-game-headless-verify`, `ticket-acceptance-criteria` |
 | Data | `data-ingest-gate`, `pipeline-ship`, `report-publish-bar` |
-| Team and meta | `oss-scout-gate`, `repo-brief`, `agent-design-bar`, `specialty-skill-tree`, `skill-evolution-after-failure`, `agent-skill-spec-check` |
+| Team and meta | `oss-scout-gate`, `repo-brief`, `agent-design-bar`, `specialty-skill-tree`, `skill-evolution-after-failure`, `agent-skill-spec-check`, `grill-me`, `upstream-oss-contribution` |
 
 ## Design decisions
 
