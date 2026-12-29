@@ -20,11 +20,13 @@ One job per role. When a task needs two roles, it is two tasks.
 
 Nothing is "done" until its gate passes with evidence (command, commit SHA, target, output). See [`workflows/`](workflows/).
 
-1. **Spec lock** — `skills/spec-lock-pass` before build starts. Grain, sources, metrics, and SLAs are locked.
-2. **Build** — `skills/build-ship` before a PR is opened.
-3. **Verify** — the specialty verify skill (`pipeline-ship`, `data-ingest-gate`, `data-quality-verify`, `report-publish-bar`, `schema-contract-gate`, `metric-definition-gate`, `orchestration-ship`, ...) plus an independent review.
-4. **Ship** — `skills/ship-verify` before anyone says "published", "live", or "merged".
-5. **Retro** — `skills/skill-evolution-after-failure` after any correction or failed gate.
+1. **Spec lock** — `skills/spec-lock-pass` before build starts. Grain, key columns, sources, metrics, and SLAs are locked.
+2. **Build** — `skills/build-ship` before a PR is opened. This is the author's pre-review note.
+3. **Verify** — `skills/code-review-checklist` plus the specialty gate for the work (`pipeline-ship`, `data-quality-verify`, `data-ingest-gate`, `report-publish-bar`, `schema-contract-gate`, `metric-definition-gate`, `orchestration-ship`).
+4. **Ship** — `skills/ship-verify` after publish, before anyone says consumers can use it.
+5. **Retro** — after any correction or failed gate, update the skill or rule that should have caught it (`docs/maintaining.md`).
+
+Which skill to run is also listed in [`docs/maintaining.md`](docs/maintaining.md).
 
 Human approval is required for the actions in [`guardrails/approval-gates.md`](guardrails/approval-gates.md). An agent asks; it does not assume.
 
@@ -37,6 +39,7 @@ workflows/           intake -> spec-lock -> build -> verify -> ship -> retro
 guardrails/          approvals, secrets, destructive ops, public safety, cost
 skills/<slug>/       Agent Skills (SKILL.md), name == folder
 seats/               role templates
+docs/maintaining.md  skill validation, rule rendering, retro edits
 scripts/             validate.py (structure), render_rules.py (rules -> .cursor/rules, CLAUDE.md),
                      smoke_install.py (Cursor, Claude Code, Codex install smoke tests)
 ```

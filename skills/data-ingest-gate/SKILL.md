@@ -20,7 +20,7 @@ All checks must pass. If any is unclear, stop the load and escalate. Do not almo
 3. **Terms and robots.** Prefer machine-readable endpoints. No HTML scraping of sites whose terms forbid it.
 4. **Declared schema.** Expected columns, types, and grain of the raw extract are written down before the first load. Unexpected columns or type changes fail the load or land in quarantine; they are not dropped silently.
 5. **Idempotent snapshot.** Write `pulled_at`, source URL, content hash or etag, and row count to a provenance table or file. Reloading the same snapshot must not duplicate rows.
-6. **Raw is immutable.** Land the extract as received. Cleaning happens in staging.
+6. **Raw is immutable.** Land the extract as received. Cleaning happens in staging models.
 7. **Secrets.** API keys come from the environment and never appear in logs or commits.
 8. **Size and cost.** Note the download size and any metered cost; sample first in development.
 9. **Freshness expectation.** Record how late the source is allowed to be, so orchestration can fail the run when it is stale.

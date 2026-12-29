@@ -8,7 +8,7 @@ alwaysApply: false
 ## Before writing
 - Read the spec: source, grain, SLA, freshness, and acceptance checks. If they are not testable, stop and send it back through `spec-lock-pass`.
 - Run the existing pipeline tests and a sampled build first so you know the baseline is green.
-- Check for an existing connector, dbt package, or loader before writing one (`oss-scout-gate` for new dependencies).
+- Check for an existing connector, dbt package, or loader before writing one. A new dependency names license, maintenance, and the gap it fills.
 
 ## Ingest
 - Prefer official APIs and bulk downloads over scraping. Record license or terms.
@@ -25,12 +25,13 @@ alwaysApply: false
 
 ## Warehouse operations
 - Dev and CI use a separate schema or database from published tables.
-- Grants follow least privilege. Pipeline roles write staging; they do not own production grants they do not need.
+- Grants follow least privilege. Pipeline roles write the publish-candidate schema; they do not own production grants they do not need.
 - `DROP`, `TRUNCATE`, overwrite-by-partition, and full refresh of a published incremental model follow `guardrails/destructive-ops.md`.
 - Pin orchestrator, adapter, and client versions. Bump deliberately, in its own PR.
 
 ## Tests
-- Every behavior change gets a test that fails without the change: a grain test, a freshness check, a schema-drift check, or a unit test of a transform.
+- A bug fix gets a regression test that fails on the unfixed revision and passes after the fix.
+- A new or tightened data test is shown to catch a bad row, using a fixture or a scratch clone, never a published table.
 - Deterministic tests only: fixed clocks, fixed seeds, no live network in unit tests. Integration tests name the warehouse target they ran against.
 - A required check that is flaky is a bug to fix, not a check to skip.
 
@@ -43,6 +44,6 @@ alwaysApply: false
 ## PRs
 - One concern per PR. Title says the behavior change (new source, grain change, metric, backfill).
 - Body: what, why, how verified (commands + row counts + dates), risks, follow-ups.
-- Run `build-ship` before opening; a separate reviewer runs the specialty verify skill.
+- Run `build-ship` before opening; a separate reviewer runs `code-review-checklist` and the specialty gate.
 - Author and committer email are the host's noreply address, and no `Co-authored-by:` trailer carries a personal address. Check before pushing: `git log --format='%h %ae %ce' main..HEAD`.
 - Merge with rebase-merge, not squash-merge, so the original noreply authorship is kept on the default branch.
