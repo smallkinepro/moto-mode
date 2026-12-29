@@ -1,10 +1,12 @@
 ---
 name: oss-scout-gate
 description: >-
-  Classify an open-source library, tool, or method as adopt, skill, build, or
-  skip, with a duplicate check and a license and maintenance review. Use when
-  researching prior art or evaluating a new dependency, so the team neither
-  adopts duplicates nor misses real leverage.
+  Classify an open-source data library, connector, dbt package, warehouse
+  tool, or method as adopt, skill, build, or skip, with a duplicate check and
+  a license and maintenance review. Use when researching prior art or
+  evaluating a new dependency for ingest, transform, quality, lineage, or
+  orchestration, so the team neither adopts duplicates nor misses real leverage.
+license: MIT
 metadata:
   phase: "1-discovery-and-spec"
   layer: L1
@@ -13,23 +15,24 @@ metadata:
 
 ## When to use
 
-- Researching prior art for a spec
-- Someone proposes a new dependency or tool
-- A periodic scan of upstream releases
+- Researching prior art for a data spec
+- Someone proposes a new connector, dbt package, quality framework, or orchestrator plugin
+- A periodic scan of upstream releases (adapters, dbt, SQLFluff, warehouse clients)
 
 ## Steps
 
 For each candidate:
 
-- [ ] **Map to a real need:** a current spec, ticket, or recurring pain. No need means skip or park.
-- [ ] **Duplicate check:** search existing dependencies, scripts, and skills first
+- [ ] **Map to a real need:** a current spec, ticket, or recurring pain (load this source, test this grain, emit lineage). No need means skip or park.
+- [ ] **Duplicate check:** search existing packages, macros, connectors, and skills first
 - [ ] **License:** permissive (MIT, Apache-2.0, BSD) is fine. Copyleft or unclear licenses get escalated.
-- [ ] **Health:** last release, open security issues, maintainer activity
-- [ ] **Security:** reject anything that sends data or credentials somewhere unexpected, or has unexplained network access
+- [ ] **Health:** last release, open security issues, maintainer activity, adapter compatibility with the pinned warehouse client
+- [ ] **Security:** reject anything that sends warehouse credentials or row data somewhere unexpected, or has unexplained network access
+- [ ] **Data handling:** confirm it does not require personal data or production credentials for a local trial
 - [ ] **Classify:**
-  - **Adopt:** take the library or tool, and note the effort and migration
+  - **Adopt:** take the library or package, and note the effort and migration
   - **Skill:** it's really a reusable procedure, so write or update a skill
-  - **Build:** small and core enough to own
+  - **Build:** small and core enough to own (a project-specific macro, a one-source loader)
   - **Skip:** a duplicate, the wrong layer, unmaintained, or risky
 - [ ] **Scope the adoption:** dev-only or production, and what changes and what doesn't
 
@@ -52,4 +55,5 @@ A short digest the owner can approve line by line. Adoptions become tickets. The
 ## Anti-patterns
 
 - Adopting because it's popular, without a mapped need
-- Shipping a second tool that does what an existing script already does
+- Shipping a second quality framework that does what existing dbt tests already do
+- Trying a connector against production credentials during the scout

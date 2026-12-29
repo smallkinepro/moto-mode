@@ -1,6 +1,6 @@
 # Public safety
 
-Run before a repo, site, report, or package goes public. Every item must pass.
+Run before a repo, site, dataset, extract, report, or package goes public. Every item must pass.
 
 ## Identity and contact
 - [ ] Only the names and links the owner chose to publish appear.
@@ -11,8 +11,13 @@ Run before a repo, site, report, or package goes public. Every item must pass.
 
 ## Internal details
 - [ ] No internal agent or role names, agent ids, or UUIDs from the team's tooling.
-- [ ] No private repo names, internal hostnames, local paths, or chat channel names.
+- [ ] No private repo names, internal hostnames, warehouse account ids, local paths, or chat channel names.
 - [ ] No employer, client, or customer names, and nothing derived from their work.
+
+## Data
+- [ ] Published extracts and reports contain no personal data and no direct identifiers, unless a human approved a labeled synthetic or already-public dataset.
+- [ ] Small cells that could re-identify an entity are suppressed or aggregated, and the rule is stated.
+- [ ] Sources are attributed, and the license allows redistribution.
 
 ## Content
 - [ ] No secrets (gitleaks clean on full history).

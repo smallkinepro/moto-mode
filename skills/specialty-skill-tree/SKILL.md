@@ -1,10 +1,10 @@
 ---
 name: specialty-skill-tree
 description: >-
-  Map of which skills each specialty runs, in layers: L0 gates for every
-  change, L1 craft skills per specialty, L2 deep skills learned from repeat
-  failures. Use when assigning work, standing up a new role, or deciding which
-  skill should own a lesson.
+  Map of which skills each data and analytics specialty runs, in layers: L0
+  gates for every change, L1 craft skills per specialty, L2 deep skills
+  learned from repeat failures. Use when assigning work, standing up a new
+  role, or deciding which skill should own a lesson.
 license: MIT
 metadata:
   phase: "1-intake"
@@ -28,10 +28,12 @@ Skills are generic recipes. Project names and role assignments live in tickets, 
 |---|---|
 | Planning | `ticket-acceptance-criteria`, `grill-me` |
 | Research | `oss-scout-gate`, `repo-brief` |
-| Web and app UI | `design-qa` |
-| Native and game | `native-game-headless-verify` |
-| Data engineering | `data-ingest-gate`, `pipeline-ship` |
-| Analytics | `report-publish-bar` |
+| Ingest | `data-ingest-gate` |
+| Orchestration | `orchestration-ship` |
+| Modeling and pipelines | `pipeline-ship`, `schema-contract-gate` |
+| Data quality | `data-quality-verify` |
+| Metrics | `metric-definition-gate` |
+| Analytics reporting | `report-publish-bar` |
 | Team design | `agent-design-bar`, `agent-skill-spec-check` |
 | Open-source contribution | `upstream-oss-contribution` |
 

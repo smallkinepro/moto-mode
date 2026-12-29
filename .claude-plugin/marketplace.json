@@ -4,13 +4,13 @@
     "name": "smallkinepro"
   },
   "metadata": {
-    "description": "Rules, gates, and verify loops for an AI coding team.",
-    "version": "0.1.0"
+    "description": "Rules, gates, and verify loops for AI agents doing data and analytics engineering.",
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "moto-mode-skills",
-      "description": "moto-mode skills: build, verify, ship, data, review, and team gates.",
+      "description": "moto-mode skills: ingest, pipeline, quality, metric, report, review, and team gates for data work.",
       "source": "./",
       "strict": false,
       "skills": [
@@ -19,13 +19,15 @@
         "./skills/build-ship",
         "./skills/code-review-checklist",
         "./skills/data-ingest-gate",
-        "./skills/design-qa",
+        "./skills/data-quality-verify",
         "./skills/grill-me",
-        "./skills/native-game-headless-verify",
+        "./skills/metric-definition-gate",
+        "./skills/orchestration-ship",
         "./skills/oss-scout-gate",
         "./skills/pipeline-ship",
         "./skills/repo-brief",
         "./skills/report-publish-bar",
+        "./skills/schema-contract-gate",
         "./skills/ship-verify",
         "./skills/skill-evolution-after-failure",
         "./skills/spec-lock-pass",
