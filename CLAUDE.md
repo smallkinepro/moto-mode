@@ -7,4 +7,4 @@ See AGENTS.md for the team model.
 @rules/_global.md
 @rules/data-dbt.md
 @rules/docs.md
-@rules/software.md
+@rules/pipelines.md

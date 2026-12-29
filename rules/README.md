@@ -5,9 +5,9 @@
 | File | Applies to | alwaysApply |
 |---|---|---|
 | `_global.md` | everything | true |
-| `software.md` | application and game code | false (globs) |
-| `data-dbt.md` | SQL, dbt, pipelines | false (globs) |
-| `docs.md` | Markdown | false (globs) |
+| `pipelines.md` | ingest, orchestration, warehouse ops, pipeline code | false (globs) |
+| `data-dbt.md` | SQL, dbt, metrics, analytics transforms | false (globs) |
+| `docs.md` | Markdown, specs, metric docs | false (globs) |
 
 ## Rendering
 

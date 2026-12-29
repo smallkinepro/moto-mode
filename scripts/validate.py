@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Structural checks: required skeleton paths and skill name == folder."""
+"""Structural checks: required skeleton paths, skill name == folder, license MIT."""
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REQUIRED = ["AGENTS.md", "README.md", "LICENSE", "rules/_global.md", "rules/software.md",
+REQUIRED = ["AGENTS.md", "README.md", "LICENSE", "rules/_global.md", "rules/pipelines.md",
             "rules/data-dbt.md", "rules/docs.md", "workflows", "guardrails", "seats", "skills"]
+STALE = ["rules/software.md", "skills/design-qa", "skills/native-game-headless-verify",
+         "seats/builder.md", "seats/designer-researcher.md"]
 errors = [f"missing: {p}" for p in REQUIRED if not (ROOT / p).exists()]
+errors += [f"stale path still present: {p}" for p in STALE if (ROOT / p).exists()]
 for skill in sorted((ROOT / "skills").glob("*/")):
     f = skill / "SKILL.md"
     if not f.exists():
@@ -18,6 +21,8 @@ for skill in sorted((ROOT / "skills").glob("*/")):
         errors.append(f"{skill.name}: name != folder")
     if not re.search(r"^description:", m.group(1), re.M):
         errors.append(f"{skill.name}: no description")
+    if not re.search(r"^license:\s*MIT\s*$", m.group(1), re.M):
+        errors.append(f"{skill.name}: license is not MIT")
 for e in errors:
     print("ERROR", e)
 print(f"{len(errors)} error(s)")

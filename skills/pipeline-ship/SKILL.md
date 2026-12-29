@@ -3,8 +3,9 @@ name: pipeline-ship
 description: >-
   Ship checklist for a data pipeline or transformation project: build green on
   the intended target, tests on model grains, freshness, row-count and
-  max-date smoke checks, no secrets in logs, and no unapproved schedules. Use
-  after models change or before a refresh is called green.
+  max-date smoke checks, atomic publish, no secrets in logs, and no unapproved
+  schedules. Use after models change or before a refresh is called green.
+license: MIT
 metadata:
   phase: "4-build"
   layer: L1
@@ -18,12 +19,13 @@ metadata:
 
 ## Steps
 
-- [ ] Install dependencies, then run the full build (models and tests) against the **intended target** (local for CI, the real warehouse for production)
+- [ ] Install dependencies, then run the full build (models and tests) against the **intended target** (local or CI schema for CI, the real warehouse for production)
 - [ ] Sources are declared, with freshness expectations where it matters
 - [ ] Tests cover **primary-key uniqueness and not-null on every published model's grain** at minimum
 - [ ] Relationship and accepted-value tests on the key dimensions
 - [ ] **Smoke:** query row counts and the max snapshot or event date for the published models, and record them in a run audit
 - [ ] Compare counts with the previous run, and flag swings over a threshold (for example ±20%)
+- [ ] Incremental models: re-run the same window; duplicate-grain test still passes
 - [ ] Memory and runtime are within limits on the target machine. A full rebuild must finish, not just incremental runs.
 - [ ] **Portability:** if the models target more than one warehouse, run the three-layer offline check: `dbt compile` per target adapter, SQLGlot/SQLFluff dialect checks per dialect, and a free local stand-in that executes the SQL where one exists (for example `fakesnow`). Record which layers ran. Static checks do not prove runtime semantics, adapter macro behavior, or warehouse-specific functions, so name any target not executed.
 - [ ] **Atomic publish:** published tables are built in staging, tested there, and swapped into place in one step. In CI the swap runs only on `if: success()`, so a failure keeps the last good publish.
@@ -34,7 +36,7 @@ metadata:
 
 ## Fail closed
 
-A red build, missing tests on published models, a missing smoke check, or an unapproved schedule means it's not done.
+A red build, missing tests on published models, a missing smoke check, a failed atomic swap, or an unapproved schedule means it's not done.
 
 ## Done means
 
