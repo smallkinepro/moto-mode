@@ -4,8 +4,12 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REQUIRED = ["AGENTS.md", "README.md", "LICENSE", "rules/_global.md", "rules/pipelines.md",
-            "rules/data-dbt.md", "rules/docs.md", "workflows", "guardrails", "seats", "skills"]
+            "rules/data-dbt.md", "rules/docs.md", "docs/maintaining.md", "workflows",
+            "guardrails", "seats", "skills"]
 STALE = ["rules/software.md", "skills/design-qa", "skills/native-game-headless-verify",
+         "skills/agent-design-bar", "skills/agent-skill-spec-check", "skills/specialty-skill-tree",
+         "skills/skill-evolution-after-failure", "skills/repo-brief", "skills/oss-scout-gate",
+         "skills/ticket-acceptance-criteria", "skills/upstream-oss-contribution",
          "seats/builder.md", "seats/designer-researcher.md"]
 errors = [f"missing: {p}" for p in REQUIRED if not (ROOT / p).exists()]
 errors += [f"stale path still present: {p}" for p in STALE if (ROOT / p).exists()]

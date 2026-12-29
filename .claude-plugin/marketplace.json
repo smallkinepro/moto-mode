@@ -5,17 +5,15 @@
   },
   "metadata": {
     "description": "Rules, gates, and verify loops for AI agents doing data and analytics engineering.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "plugins": [
     {
       "name": "moto-mode-skills",
-      "description": "moto-mode skills: ingest, pipeline, quality, metric, report, review, and team gates for data work.",
+      "description": "moto-mode skills: ingest, pipeline, quality, metric, report, and review gates for data work.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/agent-design-bar",
-        "./skills/agent-skill-spec-check",
         "./skills/build-ship",
         "./skills/code-review-checklist",
         "./skills/data-ingest-gate",
@@ -23,17 +21,11 @@
         "./skills/grill-me",
         "./skills/metric-definition-gate",
         "./skills/orchestration-ship",
-        "./skills/oss-scout-gate",
         "./skills/pipeline-ship",
-        "./skills/repo-brief",
         "./skills/report-publish-bar",
         "./skills/schema-contract-gate",
         "./skills/ship-verify",
-        "./skills/skill-evolution-after-failure",
-        "./skills/spec-lock-pass",
-        "./skills/specialty-skill-tree",
-        "./skills/ticket-acceptance-criteria",
-        "./skills/upstream-oss-contribution"
+        "./skills/spec-lock-pass"
       ]
     }
   ]

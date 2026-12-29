@@ -1,6 +1,6 @@
 # seats
 
-Role templates for a data and analytics agent team. Copy one into your agent's system prompt or project instructions and fill the brackets. Every seat follows `skills/agent-design-bar`: one job, a voice, anti-jobs, a verify path, and minimal tools.
+Role templates for a data and analytics agent team. Copy one into your agent's system prompt or project instructions and fill the brackets. Every seat has one job, a voice, anti-jobs, a verify path, and minimal tools.
 
 | Seat | One job |
 |---|---|

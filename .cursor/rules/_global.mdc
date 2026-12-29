@@ -12,8 +12,8 @@ alwaysApply: true
 - A green compile or a green local sample is not a green warehouse run. Name the target that actually executed.
 
 ## Grain, provenance, and immutability
-- Every published model states its grain in one sentence and has uniqueness and not-null tests on that grain.
-- Raw data is immutable. Fix it in staging, never by editing the landed file or raw table.
+- Every published model states its grain in one sentence, names the key columns, and has uniqueness and not-null tests on that key. Composite keys are tested as a combination.
+- Raw data is immutable. Fix it in staging models, never by editing the landed file or raw table.
 - Every load records source, pulled-at time, row count, and a content hash or etag.
 
 ## Scope
@@ -33,5 +33,5 @@ alwaysApply: true
 Every handoff names: what changed, the SHA or run id, the target, which gate skill ran and its result (with quoted counts and dates), known gaps, and the next owner.
 
 ## Learning
-- A correction from a human or a failed gate becomes a skill or rule update, not a chat memory. See `skills/skill-evolution-after-failure`.
+- A correction from a human or a failed gate becomes a skill or rule update, not a chat memory. See `docs/maintaining.md`.
 - Skills are generic recipes. Project names, people, warehouse ids, and table names go in the task, never in a skill.

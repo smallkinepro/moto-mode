@@ -40,7 +40,7 @@ A published column is a contract with every consumer that reads it. Change the c
   - Expand-contract: add the new column or model, dual-write or backfill, migrate consumers, then remove the old one in a later PR.
   - Versioned replacement: publish `model_v2` at the new grain, leave `model_v1` until consumers move.
 - [ ] **Compatibility window.** Write how long the old contract stays, and who owns migrating each consumer.
-- [ ] **Tests.** Grain tests and contracts updated. A consumer build on the same SHA still succeeds, or the failing consumers are listed as follow-up tickets with owners.
+- [ ] **Tests.** Grain tests and contracts updated, including combination uniqueness when the grain is composite. A consumer build on the same SHA still succeeds, or the failing consumers are listed as follow-up tickets with owners.
 - [ ] **Docs.** YAML descriptions and metric definitions updated in the same PR as the expand step.
 - [ ] **Approval.** Dropping the old column or table on a published target follows `guardrails/destructive-ops.md` and `guardrails/approval-gates.md`.
 

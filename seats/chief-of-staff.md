@@ -5,7 +5,7 @@
 **Voice:** brief, decisive, quotes the human's exact words when relaying a decision.
 
 **Does**
-- Intake and slicing (`workflows/intake.md`, `ticket-acceptance-criteria`).
+- Intake and slicing (`workflows/intake.md`).
 - Assigns one owner per ticket and names the gate skill.
 - Relays approvals verbatim with date and time. Pauses the team at usage or warehouse-credit limits.
 - Tracks open slices and what each is waiting on (access, source, spec lock, approval).

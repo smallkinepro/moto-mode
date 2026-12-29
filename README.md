@@ -13,33 +13,32 @@ These are the rules this repo is built to enforce. Each one is checkable.
 
 | Principle | Practice | How you check it |
 |---|---|---|
-| Grain is a contract | Declare what one row represents before writing SQL. Facts and dimensions that are not true to the grain do not belong on the table. | Model YAML states the grain. `unique` + `not_null` tests on that grain ran and passed. |
-| Raw data is immutable | Land extracts as received. Corrections happen in staging. | Raw tables or files are append- or snapshot-only. No in-place edits in the diff. |
+| Grain is a contract | Declare what one row represents, and the key columns that implement it, before writing SQL. | Model YAML states the grain. One-column keys have `unique` + `not_null`. Composite keys have a combination uniqueness test plus `not_null` on each key column. |
+| Raw data is immutable | Land extracts as received. Corrections happen in staging models. | Raw tables or files are append- or snapshot-only. No in-place edits in the diff. |
 | Provenance on every load | Record source, pulled-at time, row count, and a content hash or etag. | Provenance table or file quoted in the handoff. Reloading the same snapshot does not duplicate rows. |
-| Layered transforms | Staging is 1:1 with the source. Intermediate re-grains and isolates logic. Marts are the business grain. Reports read marts only. | No `source()` outside staging. No `select *` past staging. Report SQL references marts. |
-| Tests are the contract | At minimum: uniqueness, not-null, relationships, accepted values, plus custom tests for business rules. | `pipeline-ship` lists the tests. A new test fails without the change. |
-| Freshness is measured | Currentness is a date compared to an SLA, not a successful job. | `ship-verify` quotes `max(event_time)` or the snapshot date against the SLA. |
+| Layered transforms | The dbt `staging` layer is 1:1 with the source. Intermediate re-grains and isolates logic. Marts are the business grain. Reports read marts only. | No `source()` outside staging. The final output of each model lists columns explicitly. Report SQL references marts. |
+| Tests match the claim | Grain tests on every published model. `relationships` on foreign keys that must resolve. `accepted_values` on closed domains. Custom tests for named business rules. | `pipeline-ship` lists the tests that ran. A bug-fix regression test fails on the unfixed revision. A new test is shown to catch a bad row. |
+| Freshness is measured | Currentness is a date compared to an SLA, not a successful job. | `data-quality-verify` or `ship-verify` quotes `max(event_time)` or the snapshot date against the SLA. |
 | Metrics are defined once | Name, grain, filters, time grain, unit, owner, expression, worked example. | `metric-definition-gate` passed. Two reports with the same metric name share the definition. |
-| Publish atomically | Build and test in staging, then swap. A failed run leaves the last good publish. | Swap is gated on success. Consumers can still query the previous publish after a failed run. |
+| Publish atomically | Build and test in a publish-candidate schema, then swap onto the published names. A failed run leaves the last good publish. | Swap is gated on success. Consumers can still query the previous publish after a failed run. |
 | Pipelines are idempotent | Re-running the same window does not duplicate. Backfills have a window, cost, and rollback. | `orchestration-ship` re-run counts. Production backfill has recorded approval. |
 | Breaking change is expand-contract | List consumers, add the new contract, migrate, then drop. | `schema-contract-gate` lists downstream models, metrics, and reports. |
-| Quality is named | Check accuracy, completeness, consistency, credibility, and currentness on the published snapshot. | `data-quality-verify` quotes the queries and the failing keys. |
+| Quality is named | Check accuracy, completeness, consistency, credibility, and currentness on the snapshot under review. | `data-quality-verify` quotes the queries and the failing keys. |
 | Evidence before done | Command, commit SHA, target, and output. A compile is not a warehouse run. | Handoff quotes real output. Missing checks are listed as gaps, not marked passed. |
 | Humans approve irreversible, costly, or public actions | Drops, production backfills, schedules, public datasets, spend, grants. | `guardrails/approval-gates.md`. A task description is not approval. |
 | Cost is bounded | Sample in development. Full scans and schedules need a reason and, when required, approval. | PR notes bytes or credits when a metered warehouse ran. Schedules default off. |
-| Failures become skill edits | A wrong number after "done" updates the skill that should have caught it. | Next similar handoff names the updated skill. |
+| Failures become skill edits | A wrong number after "done" updates the skill or rule that should have caught it. | Next similar handoff names the updated skill. See `docs/maintaining.md`. |
 
 ### Standards this repo draws on
 
 Cited as sources of vocabulary and practice, not as a claim of certification.
 
-- **Kimball dimensional modeling.** Declare the grain first; the grain is a binding contract; facts must be true to the grain. See [Declaring the grain](https://www.kimballgroup.com/2003/03/declaring-the-grain/) and the [Kimball grain technique](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/).
-- **dbt Labs project structure.** Staging, intermediate, and marts layers, with staging as the only place that uses `source()`. See [How we structure our dbt projects](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview). Built-in data tests: `unique`, `not_null`, `accepted_values`, `relationships` ([dbt data tests](https://docs.getdbt.com/docs/build/data-tests)).
-- **ISO/IEC 25012:2008** data quality model. Inherent characteristics used here: accuracy, completeness, consistency, credibility, currentness. See [ISO/IEC 25012:2008](https://www.iso.org/standard/35736.html).
-- **DAMA-DMBOK.** Data management as governance, architecture, modeling, storage and operations, security, integration, metadata, warehousing and BI, and data quality. See [DAMA-DMBOK](https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/).
-- **FAIR Guiding Principles** (Wilkinson et al., *Scientific Data*, 2016): Findable, Accessible, Interoperable, Reusable, including provenance and license. See [doi:10.1038/sdata.2016.18](https://doi.org/10.1038/sdata.2016.18).
-- **OpenLineage.** Jobs, datasets, and runs as the lineage model when listing consumers of a schema change. See [OpenLineage object model](https://openlineage.io/docs/spec/object-model/).
-- **Agent Skills specification.** Each skill is a folder with `SKILL.md`, `name` equal to the folder, and a description that says what it does and when to use it. See [agentskills.io](https://agentskills.io).
+- **Kimball dimensional modeling.** Declare the grain first; the grain is a binding contract; facts must be true to the grain. Used in `rules/data-dbt.md` and `spec-lock-pass`. See [Declaring the grain](https://www.kimballgroup.com/2003/03/declaring-the-grain/) and the [Kimball grain technique](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/).
+- **dbt Labs project structure.** Staging, intermediate, and marts layers, with staging as the only place that uses `source()`. Used in `rules/data-dbt.md`. See [How we structure our dbt projects](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview). Built-in data tests `unique`, `not_null`, `accepted_values`, and `relationships` are applied where each one fits ([dbt data tests](https://docs.getdbt.com/docs/build/data-tests)).
+- **ISO/IEC 25012:2008** data quality model. `data-quality-verify` checks accuracy, completeness, consistency, credibility, and currentness on the snapshot. See [ISO/IEC 25012:2008](https://www.iso.org/standard/35736.html).
+- **DAMA-DMBOK.** Mapped here as: governance → locked specs and `guardrails/approval-gates.md`; modeling → grain and layers in `rules/data-dbt.md`; quality → `data-quality-verify`; metadata → model and metric docs; warehousing and BI → `pipeline-ship` and `report-publish-bar`; security → `guardrails/secrets.md` and the no-personal-data rule in `data-ingest-gate`. See [DAMA-DMBOK](https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/).
+- **FAIR Guiding Principles** (Wilkinson et al., *Scientific Data*, 2016). Mapped here as: reusable and licensed sources in `data-ingest-gate`; provenance on every load; published models and metrics documented so another analyst can reuse them. See [doi:10.1038/sdata.2016.18](https://doi.org/10.1038/sdata.2016.18).
+- **Agent Skills specification.** Each skill is a folder with `SKILL.md`, `name` equal to the folder, and a description that says what it does and when to use it. See [agentskills.io](https://agentskills.io) and [`docs/maintaining.md`](docs/maintaining.md).
 
 ## The workflow
 
@@ -48,15 +47,15 @@ flowchart LR
   I[Intake] --> S[Spec lock]
   S -->|spec-lock-pass| B[Build]
   B -->|build-ship| V[Verify]
-  V -->|specialty verify| SH[Ship]
+  V -->|review + quality| SH[Ship]
   SH -->|ship-verify| D((Done))
   V -. fail .-> B
   V -. repeat failure .-> R[Retro]
   SH -. correction .-> R
-  R -->|skill-evolution-after-failure| S
+  R -->|update skill or rule| S
 ```
 
-Every arrow is a skill that must pass with evidence (command, commit SHA, target, output) before work moves on. Details in [`workflows/`](workflows/).
+Every arrow is a gate that must pass with evidence (command, commit SHA, target, output) before work moves on. Details in [`workflows/`](workflows/).
 
 ## What's inside
 
@@ -66,8 +65,9 @@ Every arrow is a skill that must pass with evidence (command, commit SHA, target
 | [`rules/`](rules/) | Always-on rules: global, pipelines, data/dbt, docs |
 | [`workflows/`](workflows/) | Intake, spec lock, build, verify, ship, retro |
 | [`guardrails/`](guardrails/) | Approval gates, secrets, destructive ops, public safety, cost limits |
-| [`skills/`](skills/) | 20 [Agent Skills](https://agentskills.io) (SKILL.md), validated in CI |
+| [`skills/`](skills/) | 12 [Agent Skills](https://agentskills.io) (SKILL.md), validated in CI |
 | [`seats/`](seats/) | Role templates: chief of staff, data architect, data engineer, analytics engineer, reviewer |
+| [`docs/maintaining.md`](docs/maintaining.md) | How to validate skills, render rules, and edit after a failure |
 
 ## Quick start (60 seconds)
 
@@ -91,7 +91,7 @@ curl -fsSLO https://raw.githubusercontent.com/smallkinepro/moto-mode/main/AGENTS
 npx skills add smallkinepro/moto-mode
 ```
 
-Then ask your agent to "run pipeline-ship" before it calls a refresh green, and "run ship-verify" before it tells you something is published.
+Then ask your agent to "run pipeline-ship" before it calls a refresh green, and "run ship-verify" after publish before it tells you consumers can use the data.
 
 ## Updating installed skills
 
@@ -105,13 +105,14 @@ For Claude Code, update the `moto-mode` marketplace and plugin from the plugin m
 
 ## Skills
 
-| Layer | Skills |
+| Job | Skills |
 |---|---|
-| Gates (every change) | `ship-verify`, `build-ship`, `spec-lock-pass`, `code-review-checklist` |
-| Ingest and orchestration | `data-ingest-gate`, `orchestration-ship` |
-| Modeling and quality | `pipeline-ship`, `schema-contract-gate`, `data-quality-verify` |
-| Metrics and reporting | `metric-definition-gate`, `report-publish-bar` |
-| Team and meta | `oss-scout-gate`, `repo-brief`, `agent-design-bar`, `specialty-skill-tree`, `skill-evolution-after-failure`, `agent-skill-spec-check`, `grill-me`, `upstream-oss-contribution`, `ticket-acceptance-criteria` |
+| Lock the spec | `grill-me`, `spec-lock-pass`, `metric-definition-gate` |
+| Land and orchestrate | `data-ingest-gate`, `orchestration-ship` |
+| Author, before review | `build-ship` |
+| Call a refresh green | `pipeline-ship`, `schema-contract-gate` |
+| Independent review | `code-review-checklist`, `data-quality-verify` |
+| Publish a report, then confirm consumers can read it | `report-publish-bar`, `ship-verify` |
 
 ## Design decisions
 
@@ -119,20 +120,17 @@ For Claude Code, update the `moto-mode` marketplace and plugin from the plugin m
 |---|---|---|
 | Gates need evidence, not a "looks good" | Agents report success they didn't check; a SHA, a target, and quoted counts can't be faked by tone | Slower handoffs; every stage costs a few extra queries |
 | One job per role | Narrow roles are easier to verify and harder to drift | More handoffs; small tasks feel heavy (merge roles for solo work) |
-| Builder never reviews its own work | Self-review repeats the same blind spots | Needs a second agent or human pass |
+| Author never reviews its own work | Self-review repeats the same blind spots | Needs a second agent or human pass |
 | Skills, not giant system prompts | Loaded on demand, portable across agents, lintable against a spec | Agents must be told to use them; discovery depends on good descriptions |
 | Failures become skill edits | A lesson kept only in chat history is lost next session | Skill sprawl, so the rule is to edit the parent skill before adding one |
 | Humans approve irreversible actions | Public, paid, scheduled, and destructive warehouse steps can't be undone | The team waits on a person, so batch approvals into slices |
 | Rules in plain Markdown, rendered per agent | One source of truth, no vendor lock-in | A render step to maintain |
 | Denylist stored as a CI secret | The list of sensitive terms is sensitive itself | Contributors can't run the exact scan locally |
 
-## Case studies
+## Case study
 
-### A dbt pipeline gate that catches stale and partial marts
-A small analytics pipeline on public data kept passing `dbt build` while serving stale or partial marts. The `pipeline-ship` gate adds grain tests on every model, row-count bands, a max-date freshness check, and a rule against unapproved schedules. When a new engine major version shipped ahead of the hosted warehouse's client support, the rule "pin the engine, bump in its own PR" caught it before a broken refresh.
-
-### A grain bug that a uniqueness test would have caught
-Order revenue doubled after a join from orders to order items. The model description still said "one row per order", but no uniqueness test ran on `order_id`. `data-quality-verify` now requires the reviewer to recompute distinct keys on the published table, and `skill-evolution-after-failure` records the mechanism: a one-to-many join changed the grain without changing the declared contract.
+### A dbt-on-DuckDB pipeline gate
+A small analytics pipeline on public data kept passing `dbt build` while serving stale or partial marts. The `pipeline-ship` gate adds grain tests on every model, row-count bands, a max-date freshness check, and a rule against unapproved schedules. When a new DuckDB major version shipped ahead of the hosted warehouse's client support, the rule "pin the engine, bump in its own PR" caught it before a broken refresh.
 
 ## License
 
